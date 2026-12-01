@@ -16,6 +16,9 @@ import java.util.List;
 
 public class UserProfilesRepository {
 
+    // Cancel deletion
+    public static final int DELETION_GRACE_DAYS = 30;
+
     private final SupabaseRestClient restClient;
     private final TokenStorage tokenStorage;
 
@@ -95,6 +98,35 @@ public class UserProfilesRepository {
             @Override
             public void onSuccess(String responseBody) {
                 parseSingleUser(responseBody, "Update profile failed", callback);
+            }
+
+            @Override
+            public void onError(Exception e) {
+                callback.onError(e);
+            }
+        });
+    }
+
+    // cancelDeletion() clears the flag so the purge skips it
+    public void cancelDeletion(RepoCallback<Void> callback) {
+        String userId = resolveUserIdOrFail(callback);
+        if (userId == null) return;
+
+        List<String[]> params = new ArrayList<>();
+        params.add(new String[]{"user_id", "eq." + userId});
+
+        JSONObject patchBody = new JSONObject();
+        try {
+            patchBody.put("deletion_requested_at", JSONObject.NULL);
+        } catch (JSONException e) {
+            callback.onError(e);
+            return;
+        }
+
+        restClient.update("user_profiles", params, patchBody.toString(), new RepoCallback<String>() {
+            @Override
+            public void onSuccess(String responseBody) {
+                callback.onSuccess(null);
             }
 
             @Override

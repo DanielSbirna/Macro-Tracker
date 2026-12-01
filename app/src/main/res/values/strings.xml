@@ -138,7 +138,7 @@
 
     <string name="log_out_confirm_message">Are you sure you want to log out?</string>
     <string name="delete_account">Delete account</string>
-    <string name="delete_account_confirm_message">This will schedule your account for deletion. This can\'t be undone. Continue?</string>
+    <string name="delete_account_confirm_message">Your account and all its data will be permanently deleted in 30 days. Log in again before then to restore it. Continue?</string>
     <string name="settings_title">Settings</string>
     <string name="privacy_policy">Privacy Policy</string>
     <string name="terms_of_service">Terms of Service</string>
@@ -191,6 +191,12 @@
     <string name="reset_password_rejected">That password can\'t be used. Choose a different one.</string>
     <string name="reset_update_failed">Couldn\'t update your password. Please try again.</string>
     <string name="password_updated">Password updated. You can log in now.</string>
+
+    <string name="deletion_pending_title">Account scheduled for deletion</string>
+    <string name="deletion_pending_message">Your account and all its data will be permanently deleted on %1$s. Restore it to keep using Macro Tracker.</string>
+    <string name="restore_account">Restore account</string>
+    <string name="account_restored">Your account has been restored.</string>
+    <string name="restore_failed">Couldn\'t restore your account. Please try again.</string>
 
 
 </resources>

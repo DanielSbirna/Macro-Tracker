@@ -82,12 +82,103 @@ public class MainActivity extends AppCompatActivity {
         setupBottomNav();
         checkAccountCompletion();
         ensureTargetExists();
+        checkPendingDeletion();
         requestNotificationPermissionIfNeeded();
 
         // TEMPORARY — fires ReminderWorker almost immediately for testing. Remove before shipping.
         androidx.work.WorkManager.getInstance(this).enqueue(
                 new androidx.work.OneTimeWorkRequest.Builder(
                         com.example.macrotracker.util.ReminderWorker.class).build());
+    }
+
+    // If the account is flagged for deletion, make the user choose: restore it or log out.
+    private void checkPendingDeletion() {
+        ServiceLocator serviceLocator = ServiceLocator.getInstance(this);
+        serviceLocator.userProfilesRepository.getProfile(new RepoCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (user == null || !user.isFlaggedForDeletion()) return;
+                runOnUiThread(() -> showRestoreAccountSheet(serviceLocator, user));
+            }
+
+            @Override
+            public void onError(Exception e) {
+                android.util.Log.e("MainActivity", "checkPendingDeletion: profile load failed", e);
+            }
+        });
+    }
+
+    private void showRestoreAccountSheet(ServiceLocator serviceLocator, User user) {
+        View sheetView = getLayoutInflater().inflate(R.layout.bottom_dialog_confirm, null);
+        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
+                new com.google.android.material.bottomsheet.BottomSheetDialog(this);
+        dialog.setContentView(sheetView);
+        dialog.setCancelable(false); // no back button / outside tap: they must choose
+        dialog.setCanceledOnTouchOutside(false);
+
+        String purgeDate = user.getDeletionRequestedAt()
+                .plusDays(com.example.macrotracker.data.repository.UserProfilesRepository.DELETION_GRACE_DAYS)
+                .atZoneSameInstant(java.time.ZoneId.systemDefault())
+                .toLocalDate()
+                .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM));
+
+        ((android.widget.TextView) sheetView.findViewById(R.id.confirmTitle))
+                .setText(R.string.deletion_pending_title);
+        ((android.widget.TextView) sheetView.findViewById(R.id.confirmMessage))
+                .setText(getString(R.string.deletion_pending_message, purgeDate));
+
+        // The confirm sheet's two buttons: left = log out (keeps the deletion), right = restore
+        android.widget.TextView logOutBtn = sheetView.findViewById(R.id.cancelBtn);
+        android.widget.TextView restoreBtn = sheetView.findViewById(R.id.confirmBtn);
+        logOutBtn.setText(R.string.log_out);
+        restoreBtn.setText(R.string.restore_account);
+
+        logOutBtn.setOnClickListener(v -> {
+            dialog.dismiss();
+            serviceLocator.authRepository.signOut(new com.example.macrotracker.data.AuthCallback() {
+                @Override
+                public void onSuccess(String accessToken, String refreshToken) {
+                    runOnUiThread(() -> goToLoginAfterSignOut());
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    runOnUiThread(() -> goToLoginAfterSignOut());
+                }
+            });
+        });
+
+        restoreBtn.setOnClickListener(v -> {
+            restoreBtn.setEnabled(false);
+            serviceLocator.userProfilesRepository.cancelDeletion(new RepoCallback<Void>() {
+                @Override
+                public void onSuccess(Void result) {
+                    runOnUiThread(() -> {
+                        dialog.dismiss();
+                        android.widget.Toast.makeText(MainActivity.this,
+                                R.string.account_restored, android.widget.Toast.LENGTH_LONG).show();
+                    });
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    runOnUiThread(() -> {
+                        restoreBtn.setEnabled(true);
+                        android.widget.Toast.makeText(MainActivity.this,
+                                R.string.restore_failed, android.widget.Toast.LENGTH_LONG).show();
+                    });
+                }
+            });
+        });
+
+        dialog.show();
+    }
+
+    private void goToLoginAfterSignOut() {
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     // Repairs accounts that finished onboarding but never got daily targets
@@ -100,7 +191,7 @@ public class MainActivity extends AppCompatActivity {
                 serviceLocator.userProfilesRepository.getProfile(new RepoCallback<User>() {
                     @Override
                     public void onSuccess(User user) {
-                        if (user == null) return; // no profile yet: the onboarding dialog handles it
+                        if (user == null || user.isFlaggedForDeletion()) return;
                         new TargetUpdater(serviceLocator.targetMacrosRepository, serviceLocator.weightLogRepository)
                                 .recalculateFromLatestWeight(user, new RepoCallback<TargetMacros>() {
                                     @Override

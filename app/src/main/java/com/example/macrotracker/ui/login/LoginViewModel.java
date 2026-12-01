@@ -20,7 +20,7 @@ public class LoginViewModel {
         authRepository.signIn(email, password, new AuthCallback() {
             @Override
             public void onSuccess(String accessToken, String refreshToken) {
-                checkProfile(callback); // CHANGED (fix #1 social login): profile check moved into checkProfile()
+                checkProfile(callback); // profile check moved into checkProfile()
             }
 
             @Override
@@ -48,25 +48,24 @@ public class LoginViewModel {
         userProfilesRepository.getProfile(new RepoCallback<User>() {
             @Override
             public void onSuccess(User user) {
-                if (user != null && user.isFlaggedForDeletion()) {
-                    authRepository.signOut(new AuthCallback() {
-                        @Override
-                        public void onSuccess(String a, String r) {
-                        }
-
-                        @Override
-                        public void onError(Exception e) {
-                        }
-                    });
-                    callback.onBlocked("Account scheduled for deletion");
-                    return;
-                }
+                // Flagged accounts are no longer blocked here. MainActivity shows the
+                // "restore your account" sheet, so the user can cancel before the purge runs.
                 callback.onLoggedIn(user); // null = onboarding not complete
             }
 
             @Override
             public void onError(Exception e) {
-                callback.onLoggedIn(null);
+                // flagged for deletion in whenever the profile request failed (e.g. a network blip)
+                authRepository.signOut(new AuthCallback() {
+                    @Override
+                    public void onSuccess(String a, String r) {
+                    }
+
+                    @Override
+                    public void onError(Exception ignored) {
+                    }
+                });
+                callback.onError(e);
             }
         });
     }
