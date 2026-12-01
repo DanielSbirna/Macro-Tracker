@@ -144,6 +144,7 @@ public class AssistantFragment extends Fragment {
             @Override
             public void onSuccess(TargetMacros target) {
                 currentTarget = target;
+                if (target == null) return; // no target row yet: onSuccess(null) crashed in bindTodayBars()
 
                 OffsetDateTime startOfToday = OffsetDateTime.now()
                         .withHour(0).withMinute(0).withSecond(0).withNano(0);
@@ -173,7 +174,6 @@ public class AssistantFragment extends Fragment {
             }
         });
     }
-
     private void bindTodayBars(MacroTotals totals, TargetMacros target) {
         bindBar(caloriesProgress, caloriesPercent, caloriesTarget,
                 totals.calories, target.getCalories(), "kcal");
@@ -197,6 +197,16 @@ public class AssistantFragment extends Fragment {
         targetMacrosRepository.getLatestTarget(new RepoCallback<TargetMacros>() {
             @Override
             public void onSuccess(TargetMacros target) {
+                if (target == null) { // no target row yet, avoid crashing in the prompt/render code
+                    if (!isAdded()) return;
+                    requireActivity().runOnUiThread(() -> {
+                        setLoading(false);
+                        Toast.makeText(requireContext(),
+                                "Your daily targets aren't set up yet. Please try again in a moment.",
+                                Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
                 fetchTodaysTotalsThenEstimate(description, target);
             }
 
@@ -221,7 +231,7 @@ public class AssistantFragment extends Fragment {
         mealLogRepository.getMealsBetween(startOfToday, now, new RepoCallback<List<Meal>>() {
             @Override
             public void onSuccess(List<Meal> todaysMeals) {
-                MacroTotals totals = MacroTotals.sum(todaysMeals); // CHANGED: was a manual for-loop over caloriesSoFar/proteinSoFar/etc.
+                MacroTotals totals = MacroTotals.sum(todaysMeals);
                 requestEstimate(description, target, totals.calories, totals.protein, totals.carbs, totals.fats);
             }
 

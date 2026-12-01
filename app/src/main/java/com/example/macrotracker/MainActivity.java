@@ -23,6 +23,8 @@ import com.example.macrotracker.data.AccountPrefs;
 import com.example.macrotracker.data.NotificationPrefs;
 import com.example.macrotracker.data.RepoCallback;
 import com.example.macrotracker.data.ServiceLocator;
+import com.example.macrotracker.logic.TargetUpdater;
+import com.example.macrotracker.models.TargetMacros;
 import com.example.macrotracker.models.User;
 import com.example.macrotracker.models.WeightLog;
 import com.example.macrotracker.ui.CompleteAccountBottomDialog;
@@ -79,12 +81,52 @@ public class MainActivity extends AppCompatActivity {
 
         setupBottomNav();
         checkAccountCompletion();
+        ensureTargetExists();
         requestNotificationPermissionIfNeeded();
 
         // TEMPORARY — fires ReminderWorker almost immediately for testing. Remove before shipping.
         androidx.work.WorkManager.getInstance(this).enqueue(
                 new androidx.work.OneTimeWorkRequest.Builder(
                         com.example.macrotracker.util.ReminderWorker.class).build());
+    }
+
+    // Repairs accounts that finished onboarding but never got daily targets
+    private void ensureTargetExists() {
+        ServiceLocator serviceLocator = ServiceLocator.getInstance(this);
+        serviceLocator.targetMacrosRepository.getLatestTarget(new RepoCallback<TargetMacros>() {
+            @Override
+            public void onSuccess(TargetMacros latest) {
+                if (latest != null) return;
+                serviceLocator.userProfilesRepository.getProfile(new RepoCallback<User>() {
+                    @Override
+                    public void onSuccess(User user) {
+                        if (user == null) return; // no profile yet: the onboarding dialog handles it
+                        new TargetUpdater(serviceLocator.targetMacrosRepository, serviceLocator.weightLogRepository)
+                                .recalculateFromLatestWeight(user, new RepoCallback<TargetMacros>() {
+                                    @Override
+                                    public void onSuccess(TargetMacros created) {
+                                        // screens pick the new target up the next time they load
+                                    }
+
+                                    @Override
+                                    public void onError(Exception e) {
+                                        android.util.Log.e("MainActivity", "Could not create missing targets", e);
+                                    }
+                                });
+                    }
+
+                    @Override
+                    public void onError(Exception e) {
+                        android.util.Log.e("MainActivity", "ensureTargetExists: profile load failed", e);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(Exception e) {
+                android.util.Log.e("MainActivity", "ensureTargetExists: target load failed", e);
+            }
+        });
     }
 
     // Account completion
@@ -137,7 +179,7 @@ public class MainActivity extends AppCompatActivity {
                         LocalDate.parse(details.birthday),
                         genderChar,
                         activityLevelToMultiplier(details.activityLevel),
-                        "MAIN",
+                        "main",
                         TimeZone.getDefault().getID(),
                         null
                 );
@@ -160,7 +202,18 @@ public class MainActivity extends AppCompatActivity {
                         @Override
                         public void onSuccess(WeightLog loggedWeight) {
                             accountPrefs.setAccountCompleted(userId, true);
-                            runOnUiThread(onSuccess::run);
+                            new TargetUpdater(serviceLocator.targetMacrosRepository, serviceLocator.weightLogRepository).recalculate(createdUser, loggedWeight.getWeightValue(), new RepoCallback<TargetMacros>() {
+                                @Override
+                                public void onSuccess(TargetMacros target) {
+                                    runOnUiThread(onSuccess::run);
+                                }
+                                @Override
+                                public void onError(Exception e) {
+                                    // profile exists; ensureTargetExists() retries on the next launch
+                                    android.util.Log.e("MainActivity", "Could not create missing targets", e);
+                                    runOnUiThread(onSuccess::run);
+                                }
+                            });
                         }
 
                         @Override
@@ -170,7 +223,6 @@ public class MainActivity extends AppCompatActivity {
                         }
                     });
                 }
-
                 @Override
                 public void onError(Exception e) {
                     runOnUiThread(onFailure::run);

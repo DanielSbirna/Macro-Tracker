@@ -20,6 +20,9 @@ import androidx.fragment.app.Fragment;
 
 import com.example.macrotracker.data.AuthCallback;
 import com.example.macrotracker.data.RepoCallback;
+import com.example.macrotracker.data.ServiceLocator;
+import com.example.macrotracker.logic.TargetUpdater;
+import com.example.macrotracker.models.TargetMacros;
 import com.example.macrotracker.data.repository.AuthRepository;
 import com.example.macrotracker.data.repository.UserProfilesRepository;
 import com.example.macrotracker.data.repository.WeightLogRepository;
@@ -73,7 +76,7 @@ public class AccountFragment extends Fragment {
     };
 
     private String[] goalLabels;
-    private static final String[] GOAL_VALUES = {"cut", "maintain", "bulk"};
+    private static final String[] GOAL_VALUES = {"cut", "main", "bulk"};
 
     private static final DateTimeFormatter BIRTHDAY_DISPLAY_FORMAT =
             DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault());
@@ -351,6 +354,7 @@ public class AccountFragment extends Fragment {
                         Toast.makeText(requireContext(), "Weight logged", Toast.LENGTH_SHORT).show();
                         loadWeightHistory();
                     });
+                    if (currentUser != null) recalculateTargets(currentUser);
                 }
 
                 @Override
@@ -492,7 +496,33 @@ public class AccountFragment extends Fragment {
         dialog.show();
     }
 
+    private boolean affectsTargets(User before, User after) {
+        if (before == null) return true;
+        return before.getHeight().compareTo(after.getHeight()) != 0
+                || !before.getBirthday().equals(after.getBirthday())
+                || before.getGender() != after.getGender()
+                || before.getActivityMultiplier().compareTo(after.getActivityMultiplier()) != 0
+                || !java.util.Objects.equals(before.getCurrentGoal(), after.getCurrentGoal());
+    }
+
+    private void recalculateTargets(User user) {
+        if (!isAdded()) return;
+        ServiceLocator serviceLocator = ServiceLocator.getInstance(requireContext());
+        new TargetUpdater(serviceLocator.targetMacrosRepository, serviceLocator.weightLogRepository).recalculateFromLatestWeight(user, new RepoCallback<TargetMacros>() {
+            @Override
+            public void onSuccess(TargetMacros target) {
+                // Home / Assistant / FoodLog load the latest target when they open
+            }
+
+            @Override
+            public void onError(Exception e) {
+                runOnUi(() -> Toast.makeText(requireContext(), "Saved, but couldn't update your daily targets: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        });
+    }
+
     private void saveProfileUpdate(User updated) {
+        final User previous = currentUser; // needed to tell whether targets must be recalculated
         userProfilesRepository.updateProfile(updated, new RepoCallback<User>() {
             @Override
             public void onSuccess(User result) {
@@ -501,6 +531,7 @@ public class AccountFragment extends Fragment {
                     renderUser(result);
                     Toast.makeText(requireContext(), "Saved", Toast.LENGTH_SHORT).show();
                 });
+                if (affectsTargets(previous, result)) recalculateTargets(result);
             }
 
             @Override

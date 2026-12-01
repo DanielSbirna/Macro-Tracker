@@ -24,7 +24,8 @@
         android:hint="@string/hint_name"
         android:fontFamily="@font/nunito_medium"
         android:textColor="@color/primary_gray_text"
-        android:layout_marginTop="10dp"/>
+        android:layout_marginTop="10dp"
+        android:maxLength="20"/>
 
     <EditText
         android:id="@+id/birthdayInput"
