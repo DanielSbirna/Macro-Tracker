@@ -4,7 +4,10 @@
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="32dp">
 
     <TextView
         android:layout_width="wrap_content"
@@ -22,6 +25,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bordered_container"
         android:hint="@string/hint_name"
+        android:textColorHint="@color/hint_color"
         android:fontFamily="@font/nunito_medium"
         android:textColor="@color/primary_gray_text"
         android:layout_marginTop="10dp"
@@ -33,6 +37,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bordered_container"
         android:hint="@string/hint_birthday"
+        android:textColorHint="@color/hint_color"
         android:fontFamily="@font/nunito_medium"
         android:textColor="@color/primary_gray_text"
         android:inputType="none"
@@ -47,6 +52,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bordered_container"
         android:hint="@string/hint_weight"
+        android:textColorHint="@color/hint_color"
         android:fontFamily="@font/nunito_medium"
         android:textColor="@color/primary_gray_text"
         android:inputType="numberDecimal"
@@ -58,25 +64,60 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bordered_container"
         android:hint="@string/hint_height"
+        android:textColorHint="@color/hint_color"
         android:fontFamily="@font/nunito_medium"
         android:textColor="@color/primary_gray_text"
         android:inputType="numberDecimal"
         android:layout_marginTop="10dp"/>
 
-    <Spinner
+    <AutoCompleteTextView
         android:id="@+id/genderSpinner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_bordered_container"/>
+        android:background="@drawable/bg_bordered_container"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp"
+        android:hint="@string/hint_gender"
+        android:textColorHint="@color/hint_color"
+        android:textColor="@color/primary_gray_text"
+        android:fontFamily="@font/nunito_medium"
+        android:inputType="none"
+        android:focusable="false"
+        android:cursorVisible="false"
+        android:drawableEnd="@drawable/ic_dropdown_gray"
+        android:drawablePadding="8dp"
+        android:completionThreshold="0"
+        android:popupBackground="@drawable/bg_bordered_container"
+        android:dropDownVerticalOffset="8dp"
+        android:dropDownSelector="@drawable/bg_secondary_container"
+        android:focusableInTouchMode="false"
+        android:longClickable="false"/>
 
-    <Spinner
+    <AutoCompleteTextView
         android:id="@+id/activitySpinner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
         android:layout_marginTop="10dp"
-        android:background="@drawable/bg_bordered_container"/>
+        android:background="@drawable/bg_bordered_container"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp"
+        android:hint="@string/hint_activity"
+        android:textColorHint="@color/hint_color"
+        android:textColor="@color/primary_gray_text"
+        android:fontFamily="@font/nunito_medium"
+        android:inputType="none"
+        android:focusable="false"
+        android:cursorVisible="false"
+        android:drawableEnd="@drawable/ic_dropdown_gray"
+        android:drawablePadding="8dp"
+        android:completionThreshold="0"
+        android:popupBackground="@drawable/bg_bordered_container"
+        android:dropDownVerticalOffset="8dp"
+        android:dropDownSelector="@drawable/bg_secondary_container"
+        android:layout_marginBottom="10dp"
+        android:focusableInTouchMode="false"
+        android:longClickable="false"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/saveBtn"

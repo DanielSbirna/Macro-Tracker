@@ -150,7 +150,8 @@
     <string name="hint_weight">Current weight (kg)</string>
     <string name="hint_height">Height (cm)</string>
     <string name="hint_birthday">Date of birth</string>
-
+    <string name="hint_gender">Gender</string>
+    <string name="hint_activity">Activity level</string>
 
     <string-array name="genders">
         <item>Male</item>

@@ -9,7 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.Spinner;
+import android.widget.AutoCompleteTextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -100,14 +100,21 @@ public class CompleteAccountBottomDialog extends BottomSheetDialogFragment {
         EditText birthdayInput = view.findViewById(R.id.birthdayInput);
         EditText weightInput = view.findViewById(R.id.weightInput);
         EditText heightInput = view.findViewById(R.id.heightInput);
-        Spinner genderSpinner = view.findViewById(R.id.genderSpinner);
-        Spinner activitySpinner = view.findViewById(R.id.activitySpinner);
+        AutoCompleteTextView genderSpinner = view.findViewById(R.id.genderSpinner);
+        AutoCompleteTextView activitySpinner = view.findViewById(R.id.activitySpinner);
         MaterialButton saveBtn = view.findViewById(R.id.saveBtn);
 
-        genderSpinner.setAdapter(ArrayAdapter.createFromResource(
-                requireContext(), R.array.genders, android.R.layout.simple_spinner_item));
-        activitySpinner.setAdapter(ArrayAdapter.createFromResource(
-                requireContext(), R.array.activity_levels, android.R.layout.simple_spinner_item));
+        ArrayAdapter<CharSequence> genderAdapter = ArrayAdapter.createFromResource(
+                requireContext(), R.array.genders, R.layout.item_dropdown);
+
+        ArrayAdapter<CharSequence> activityAdapter = ArrayAdapter.createFromResource(
+                requireContext(), R.array.activity_levels, R.layout.item_dropdown);
+
+        genderSpinner.setAdapter(genderAdapter);
+        activitySpinner.setAdapter(activityAdapter);
+
+        genderSpinner.setOnClickListener(v -> genderSpinner.showDropDown());
+        activitySpinner.setOnClickListener(v -> activitySpinner.showDropDown());
 
         birthdayInput.setOnClickListener(v -> {
             Calendar now = Calendar.getInstance();
@@ -132,7 +139,9 @@ public class CompleteAccountBottomDialog extends BottomSheetDialogFragment {
             String heightStr = heightInput.getText().toString().trim();
 
             if (TextUtils.isEmpty(name) || selectedBirthdayIso == null
-                    || TextUtils.isEmpty(weightStr) || TextUtils.isEmpty(heightStr)) {
+                    || TextUtils.isEmpty(weightStr) || TextUtils.isEmpty(heightStr)
+                    || TextUtils.isEmpty(genderSpinner.getText().toString())
+                    || TextUtils.isEmpty(activitySpinner.getText().toString())) {
                 Toast.makeText(requireContext(), R.string.error_fill_all_fields, Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -147,9 +156,14 @@ public class CompleteAccountBottomDialog extends BottomSheetDialogFragment {
                 return;
             }
 
-            AccountDetails details = new AccountDetails(name, selectedBirthdayIso, weight, height,
-                    genderSpinner.getSelectedItem().toString(),
-                    activitySpinner.getSelectedItem().toString());
+            AccountDetails details = new AccountDetails(
+                    name,
+                    selectedBirthdayIso,
+                    weight,
+                    height,
+                    genderSpinner.getText().toString(),
+                    activitySpinner.getText().toString()
+            );
 
             saveBtn.setEnabled(false);
             if (listener != null) {
