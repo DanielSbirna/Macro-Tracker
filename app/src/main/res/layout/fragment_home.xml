@@ -97,14 +97,16 @@
             <!-- Goal set card -->
             <LinearLayout
                 android:id="@+id/goalLayout"
-                android:layout_width="371dp"
-                android:layout_height="128dp"
-                android:layout_margin="10dp"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:minHeight="130dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/bg_bordered_container_subtle"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/welcomeCard">
@@ -141,9 +143,13 @@
             <!-- Remaining calories card -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/remainingCard"
-                android:layout_width="194dp"
-                android:layout_height="130dp"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:minHeight="130dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
                 android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:background="@drawable/bg_bordered_container_subtle"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -173,7 +179,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/remaining"
-                        android:textSize="10sp"
+                        android:textSize="12sp"
                         android:fontFamily="@font/nunito_medium"
                         android:textColor="@color/secondary_gray_text"/>
 
@@ -193,7 +199,7 @@
                         android:fontFamily="@font/nunito_medium"
                         android:text="of 0,000 kcal"
                         android:textColor="@color/secondary_gray_text"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
 
                 </LinearLayout>
 
@@ -201,9 +207,12 @@
 
             <LinearLayout
                 android:id="@+id/linearLayout3"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -212,21 +221,24 @@
 
                 <com.example.macrotracker.ui.widgets.MacroCardView
                     android:id="@+id/proteinCard"
-                    android:layout_width="117dp"
+                    android:layout_width="0dp"
                     android:layout_height="140dp"
+                    android:layout_weight="1"
                     app:macroLabel="@string/protein" />
 
                 <com.example.macrotracker.ui.widgets.MacroCardView
                     android:id="@+id/carbsCard"
-                    android:layout_width="117dp"
+                    android:layout_width="0dp"
                     android:layout_height="140dp"
+                    android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     app:macroLabel="@string/carbs" />
 
                 <com.example.macrotracker.ui.widgets.MacroCardView
                     android:id="@+id/fatsCard"
-                    android:layout_width="117dp"
+                    android:layout_width="0dp"
                     android:layout_height="140dp"
+                    android:layout_weight="1"
                     android:layout_marginStart="10dp"
                     app:macroLabel="@string/fats" />
 
@@ -235,9 +247,12 @@
             <include
                 android:id="@+id/trendCard"
                 layout="@layout/card_trend"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/linearLayout3" />
@@ -245,18 +260,24 @@
             <include
                 android:id="@+id/suggestionCard"
                 layout="@layout/card_suggestion"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/trendCard" />
 
             <com.example.macrotracker.ui.widgets.CalendarStripView
                 android:id="@+id/calendarStrip"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -264,9 +285,12 @@
 
             <LinearLayout
                 android:id="@+id/statsRow"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:orientation="horizontal"
                 android:weightSum="4"
                 android:divider="@drawable/divider_stat_column"
@@ -308,9 +332,12 @@
 
             <TextView
                 android:id="@+id/noMacrosText"
-                android:layout_width="371dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_margin="10dp"
+                android:layout_marginStart="@dimen/screen_margin_horizontal"
+                android:layout_marginEnd="@dimen/screen_margin_horizontal"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="10dp"
                 android:gravity="center"
                 android:padding="20dp"
                 android:text="@string/no_macros_yet"

@@ -90,7 +90,7 @@
             android:text="@string/email_error"
             android:textColor="@color/error"
             android:fontFamily="@font/nunito_medium"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:visibility="invisible" />
 
         <!-- Password -->
@@ -133,7 +133,7 @@
             android:text="@string/password_error"
             android:fontFamily="@font/nunito_medium"
             android:textColor="@color/error"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:visibility="invisible" />
 
         <!-- Forgot Password -->
@@ -230,7 +230,7 @@
             android:text="@string/no_account_signup"
             android:fontFamily="@font/nunito_bold"
             android:textColor="@color/primary"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
 
     </LinearLayout>
