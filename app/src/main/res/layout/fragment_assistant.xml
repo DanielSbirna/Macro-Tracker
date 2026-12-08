@@ -39,6 +39,7 @@
             android:layout_marginStart="20dp"
             android:background="@drawable/bg_bordered_container"
             android:hint="@string/assistant_input_hint"
+            android:textColorHint="@color/hint_color"
             android:textSize="14sp"
             android:fontFamily="@font/nunito_medium"
             android:inputType="textMultiLine"

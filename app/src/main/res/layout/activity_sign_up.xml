@@ -92,7 +92,7 @@
             android:inputType="textEmailAddress"
             android:padding="10dp"
             android:textColor="@color/black"
-            android:textColorHint="@color/border"
+            android:textColorHint="@color/hint_color"
             android:textSize="14sp" />
 
         <TextView
@@ -135,7 +135,7 @@
             android:inputType="textPassword"
             android:padding="10dp"
             android:textColor="@color/black"
-            android:textColorHint="@color/border"
+            android:textColorHint="@color/hint_color"
             android:textSize="14sp" />
 
         <TextView
@@ -178,7 +178,7 @@
             android:inputType="textPassword"
             android:padding="10dp"
             android:textColor="@color/black"
-            android:textColorHint="@color/border"
+            android:textColorHint="@color/hint_color"
             android:textSize="14sp" />
 
         <TextView

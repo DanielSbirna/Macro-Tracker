@@ -20,5 +20,7 @@
     <color name="primary_gray_text">#0F141C</color>
     <color name="secondary_gray_text">#565E6C</color>
 
+    <color name="hint_color">#4B5563</color>
+
 
 </resources>
