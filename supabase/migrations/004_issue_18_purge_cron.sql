@@ -1,3 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS pg_cron;
 CREATE OR REPLACE FUNCTION public.purge_deleted_accounts()
 RETURNS INTEGER
 LANGUAGE plpgsql
