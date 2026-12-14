@@ -283,7 +283,7 @@ public class SupabaseAuthClient {
         }
     }
 
-    // Use short-lived rcovery session's access token
+    // Use short-lived recovery session's access token
     public void updatePassword(String accessToken, String newPassword, RepoCallback<Void> callback) {
         try {
             JSONObject requestJson = new JSONObject().put("password", newPassword);

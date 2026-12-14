@@ -15,11 +15,6 @@ import com.example.macrotracker.data.ServiceLocator;
 import com.example.macrotracker.data.repository.AuthRepository;
 import com.example.macrotracker.databinding.ActivityResetPasswordBinding;
 
-/**
- * Landing point for macrotracker://reset-password?code=...
- * Exchanges the code for a short-lived recovery session, lets the user pick a new
- * password, then sends them to the login screen. The recovery tokens are kept in memory only.
- */
 public class ResetPasswordActivity extends AppCompatActivity {
 
     private static final int MIN_PASSWORD_LENGTH = 8; // same rule as SignUpActivity
